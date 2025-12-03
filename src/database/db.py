@@ -91,7 +91,8 @@ async def insert_doc_section(
             logger.info(f"Skipping document with path {item.title}")
             return
         logger.info(f"Inserting document {item.title}")
-        embedding_array = np.array(item.embedding, dtype=np.float32)
+        norm_embedding = item.embedding / np.linalg.norm(item.embedding)
+        embedding_array = np.array(norm_embedding, dtype=np.float32)
         vector_str = '[' + ','.join(f'{x:.6f}' for x in embedding_array) + ']'
         await pool.execute(
             'INSERT INTO doc_sections (title, content, embedding) VALUES ($1, $2, $3)',

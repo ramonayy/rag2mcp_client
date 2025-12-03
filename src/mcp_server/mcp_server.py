@@ -5,7 +5,6 @@ from contextlib import asynccontextmanager
 import numpy as np
 import torch
 from dotenv import load_dotenv
-from pgvector import Vector
 from sentence_transformers import SentenceTransformer
 
 from src.database.db import database_connect
@@ -60,10 +59,10 @@ async def retrieve(search_query: str, ids: str = "") -> str:
     pool_generator = await mcp2rag_server.state.get("pool_generator")
     async with pool_generator as pool:
         rows = await pool.fetch(
-            'SELECT id, title, content, '
+            'SELECT section_id, title, content, '
             '1 - (embedding <#> $1) AS cosine_similarity '
             'FROM doc_sections '
-            'WHERE doc_sections.id = ANY($2) '
+            'WHERE doc_sections.section_id = ANY($2) '
             'ORDER BY embedding <-> $1 '
             'LIMIT 1',
             vector_str,
